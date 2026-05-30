@@ -1,4 +1,4 @@
-package soccerway;
+package cfcl.soccerway;
 
 public class Pathways {
 
