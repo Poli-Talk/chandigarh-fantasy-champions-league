@@ -20,14 +20,12 @@ public class UCLStartEngine {
 
 		UCLStartEngine startEngine = new UCLStartEngine();
 
-		Client client = ClientBuilder.newBuilder().register(MultiPartFeature.class).build();	
+		Client client = ClientBuilder.newBuilder().register(MultiPartFeature.class).build();
 		WebTarget target = client.target(Endpoints.PLAYERS_ENDPOINT);
 		Response response = target.request(MediaType.APPLICATION_JSON).get();
 		String responseS = response.readEntity(String.class);
-		// System.out.println(responseS);
 
-		JsonParser parser = new JsonParser();
-		JsonObject fullEndpointDataofAllPlayers = parser.parse(responseS).getAsJsonObject();
+		JsonObject fullEndpointDataofAllPlayers = JsonParser.parseString(responseS).getAsJsonObject();
 		JsonObject listofAllPlayersObject = fullEndpointDataofAllPlayers.getAsJsonObject("data").getAsJsonObject()
 				.getAsJsonObject("value");
 		JsonArray listofAllPlayersArray = listofAllPlayersObject.getAsJsonArray("playerList");
@@ -40,8 +38,8 @@ public class UCLStartEngine {
 			String playerPrice = playerObject.get("value").getAsString();
 			String playerHealth = playerObject.get("trained").getAsString();
 			String playerSkill = playerObject.get("skill").getAsString();
-			System.out.print(playerHealth + "\t" + playerId + "\t" + playerFullName + "\t" + playerTeamName + "\t"
-					+ startEngine.returnFullSkillName(playerSkill) + "\t" + playerPrice + "\t");
+			System.out.print(String.join("\t", playerHealth, playerId, playerFullName, playerTeamName,
+					startEngine.returnFullSkillName(playerSkill), playerPrice) + "\t");
 			startEngine.displayMatchDayPoints(startEngine.returnPlayerIdReplacedInEndpoint(playerId), playerPrice);
 			System.out.println();
 		}
@@ -76,31 +74,26 @@ public class UCLStartEngine {
 			response = target.request(MediaType.APPLICATION_JSON).get();
 		}
 		String responseS = response.readEntity(String.class);
-		// System.out.println(responseS);
 
-		JsonParser parser = new JsonParser();
-		JsonObject fullEndpointDataofPlayer = parser.parse(responseS).getAsJsonObject();
+		JsonObject fullEndpointDataofPlayer = JsonParser.parseString(responseS).getAsJsonObject();
 		JsonObject fullMatchdayPointsofPlayer = fullEndpointDataofPlayer.getAsJsonObject("data").getAsJsonObject()
 				.getAsJsonObject("value").getAsJsonObject();
 		JsonArray matchdayPoints = fullMatchdayPointsofPlayer.getAsJsonArray("points");
 
 		JsonObject overallPoints = fullMatchdayPointsofPlayer.getAsJsonObject("overallPoints");
 		String playerTotalPoints = overallPoints.get("tPoints").getAsString();
-		System.out.print(
-				playerTotalPoints + "\t" + (Float.valueOf(playerTotalPoints) / Float.valueOf(playerPrice)) + "\t");
+		System.out.print(String.join("\t", playerTotalPoints,
+				String.valueOf(Float.valueOf(playerTotalPoints) / Float.valueOf(playerPrice))) + "\t");
 
-		if (matchdayPoints.size() > 0) {
-			for (JsonElement matchday : matchdayPoints) {
-				String eachMatchdayPoints;
-				try {
-					JsonObject eachmatchday = matchday.getAsJsonObject();
-					eachMatchdayPoints = eachmatchday.get("tPoints").getAsString();
-				} catch (IllegalStateException e) {
-					eachMatchdayPoints = "0";
-				}
-				System.out.print(eachMatchdayPoints + "\t");
+		for (JsonElement matchday : matchdayPoints) {
+			String eachMatchdayPoints;
+			try {
+				JsonObject eachmatchday = matchday.getAsJsonObject();
+				eachMatchdayPoints = eachmatchday.get("tPoints").getAsString();
+			} catch (IllegalStateException e) {
+				eachMatchdayPoints = "0";
 			}
+			System.out.print(eachMatchdayPoints + "\t");
 		}
-
 	}
 }

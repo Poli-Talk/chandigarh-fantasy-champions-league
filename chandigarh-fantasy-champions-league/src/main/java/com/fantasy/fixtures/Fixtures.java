@@ -21,10 +21,8 @@ public class Fixtures {
 		WebTarget target = client.target(Endpoints.FIXTURES_ENDPOINT);
 		Response response = target.request(MediaType.APPLICATION_JSON).get();
 		String responseS = response.readEntity(String.class);
-		// System.out.println(responseS);
 
-		JsonParser parser = new JsonParser();
-		JsonObject fullEndpointDataofAllFixtures = parser.parse(responseS).getAsJsonObject();
+		JsonObject fullEndpointDataofAllFixtures = JsonParser.parseString(responseS).getAsJsonObject();
 		JsonArray allMatchDays = fullEndpointDataofAllFixtures.getAsJsonObject("data").getAsJsonArray("value");
 
 		for (JsonElement matchday : allMatchDays) {
@@ -36,7 +34,7 @@ public class Fixtures {
 				String atName = gameObject.get("atName").getAsString();
 				String htName = gameObject.get("htName").getAsString();
 
-				System.out.println(mdName + "\t" + groupName + "\t" + atName + "\t" + htName);
+				System.out.println(String.join("\t", mdName, groupName, atName, htName));
 			}
 		}
 	}
