@@ -13,20 +13,20 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-public class UCLStartEngine {
+public class UCLPlayerReport {
 
     public static void main(String[] args) {
         Client client = ClientBuilder.newBuilder().register(MultiPartFeature.class).build();
         WebTarget target = client.target(Endpoints.PLAYERS_ENDPOINT);
         Response response = target.request(MediaType.APPLICATION_JSON).get();
-        String responseS = response.readEntity(String.class);
+        String responseBody = response.readEntity(String.class);
 
-        JsonObject fullEndpointDataofAllPlayers = JsonParser.parseString(responseS).getAsJsonObject();
-        JsonArray listofAllPlayersArray = fullEndpointDataofAllPlayers
+        JsonObject playersData = JsonParser.parseString(responseBody).getAsJsonObject();
+        JsonArray players = playersData
                 .getAsJsonObject("data").getAsJsonObject("value")
                 .getAsJsonArray("playerList");
 
-        for (JsonElement player : listofAllPlayersArray) {
+        for (JsonElement player : players) {
             JsonObject playerObject = player.getAsJsonObject();
             String playerId = playerObject.get("id").getAsString();
             String playerFullName = playerObject.get("pFName").getAsString();
@@ -37,13 +37,13 @@ public class UCLStartEngine {
 
             System.out.print(String.join("\t", playerHealth, playerId, playerFullName,
                     playerTeamName, positionName(playerSkill), playerPrice) + "\t");
-            displayMatchDayPoints(client, playerIdEndpoint(playerId), playerPrice);
+            printMatchdayPoints(client, buildStatsUrl(playerId), playerPrice);
             System.out.println();
         }
     }
 
-    private static String playerIdEndpoint(String id) {
-        return Endpoints.PLAYER_POP_UP_STATS_ENDPOINT.replace("playerid", id);
+    private static String buildStatsUrl(String playerId) {
+        return Endpoints.PLAYER_POP_UP_STATS_ENDPOINT.replace("playerid", playerId);
     }
 
     private static String positionName(String skill) {
@@ -56,27 +56,27 @@ public class UCLStartEngine {
         }
     }
 
-    private static void displayMatchDayPoints(Client client, String playerPopUpEndpoint, String playerPrice) {
-        Response response = client.target(playerPopUpEndpoint).request(MediaType.APPLICATION_JSON).get();
-        String responseS = response.readEntity(String.class);
+    private static void printMatchdayPoints(Client client, String statsUrl, String playerPrice) {
+        Response response = client.target(statsUrl).request(MediaType.APPLICATION_JSON).get();
+        String responseBody = response.readEntity(String.class);
 
-        JsonObject fullMatchdayPointsofPlayer = JsonParser.parseString(responseS).getAsJsonObject()
+        JsonObject playerStats = JsonParser.parseString(responseBody).getAsJsonObject()
                 .getAsJsonObject("data").getAsJsonObject("value").getAsJsonObject();
-        JsonArray matchdayPoints = fullMatchdayPointsofPlayer.getAsJsonArray("points");
+        JsonArray matchdayPoints = playerStats.getAsJsonArray("points");
 
-        String playerTotalPoints = fullMatchdayPointsofPlayer.getAsJsonObject("overallPoints")
+        String playerTotalPoints = playerStats.getAsJsonObject("overallPoints")
                 .get("tPoints").getAsString();
         System.out.print(String.join("\t", playerTotalPoints,
                 String.valueOf(Float.parseFloat(playerTotalPoints) / Float.parseFloat(playerPrice))) + "\t");
 
         for (JsonElement matchday : matchdayPoints) {
-            String eachMatchdayPoints;
+            String points;
             try {
-                eachMatchdayPoints = matchday.getAsJsonObject().get("tPoints").getAsString();
+                points = matchday.getAsJsonObject().get("tPoints").getAsString();
             } catch (IllegalStateException e) {
-                eachMatchdayPoints = "0";
+                points = "0";
             }
-            System.out.print(eachMatchdayPoints + "\t");
+            System.out.print(points + "\t");
         }
     }
 }

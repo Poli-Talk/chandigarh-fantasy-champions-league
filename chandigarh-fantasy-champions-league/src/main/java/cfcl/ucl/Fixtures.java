@@ -19,21 +19,21 @@ public class Fixtures {
         Client client = ClientBuilder.newBuilder().register(MultiPartFeature.class).build();
         WebTarget target = client.target(Endpoints.FIXTURES_ENDPOINT);
         Response response = target.request(MediaType.APPLICATION_JSON).get();
-        String responseS = response.readEntity(String.class);
+        String responseBody = response.readEntity(String.class);
 
-        JsonObject fullEndpointDataofAllFixtures = JsonParser.parseString(responseS).getAsJsonObject();
-        JsonArray allMatchDays = fullEndpointDataofAllFixtures.getAsJsonObject("data").getAsJsonArray("value");
+        JsonObject fixturesData = JsonParser.parseString(responseBody).getAsJsonObject();
+        JsonArray allMatchDays = fixturesData.getAsJsonObject("data").getAsJsonArray("value");
 
-        for (JsonElement matchday : allMatchDays) {
-            JsonArray allGamesinEachMatchday = matchday.getAsJsonObject().getAsJsonArray("match");
-            for (JsonElement game : allGamesinEachMatchday) {
+        for (JsonElement matchdayElement : allMatchDays) {
+            JsonArray games = matchdayElement.getAsJsonObject().getAsJsonArray("match");
+            for (JsonElement game : games) {
                 JsonObject gameObject = game.getAsJsonObject();
-                String mdName = gameObject.get("mdName").getAsString();
+                String matchday = gameObject.get("mdName").getAsString();
                 String groupName = gameObject.get("groupName").getAsString();
-                String atName = gameObject.get("atName").getAsString();
-                String htName = gameObject.get("htName").getAsString();
+                String awayTeam = gameObject.get("atName").getAsString();
+                String homeTeam = gameObject.get("htName").getAsString();
 
-                System.out.println(String.join("\t", mdName, groupName, atName, htName));
+                System.out.println(String.join("\t", matchday, groupName, awayTeam, homeTeam));
             }
         }
     }

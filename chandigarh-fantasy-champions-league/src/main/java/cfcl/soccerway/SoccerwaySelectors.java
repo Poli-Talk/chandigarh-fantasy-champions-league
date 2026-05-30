@@ -1,6 +1,6 @@
 package cfcl.soccerway;
 
-public class Pathways {
+public class SoccerwaySelectors {
 
     public static final String UCL_PAGE = "https://www.soccerway.com/europe/champions-league/standings/#/UiRZST3U/standings/overall/";
     public static final String XPATH_ALL_UCL_TEAMS_URLS = "//div[@class='ui-table']//a[@class='tableCellParticipant__name']";
